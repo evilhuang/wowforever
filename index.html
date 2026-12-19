@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>永恆服專業技能資料庫</title>
+<meta name="claude:search" content="魔獸世界：永恆（WoW Forever）的專業技能配方查詢站，風格類似 poe2db 的資料庫網站。配方名稱以「中文（英文）」顯示，可用中英文搜尋。可依專業、技能等級、取得方式（訓練師、掉落、商人、任務、商人恩惠聲望）篩選與搜尋配方。深色奇幻風格的表格與詳細資料視窗。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0c0a;--panel:#17140f;--panel2:#1f1a13;--line:#3a2f20;--ink:#e6dcc8;--dim:#a2967f;--gold:#e8b54a;--gold2:#c08a2c;--blue:#5aa9ff;--green:#3fd27a;--purple:#b77cff;--red:#ff6b57;--orange:#ff9d3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(ellipse at 50% -20%,#3a2a12 0,transparent 60%) no-repeat;color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);background:#0d0c0ae6;position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+.top{display:flex;gap:16px;align-items:center;padding:10px 0;flex-wrap:wrap}
+.logo{font:700 22px/1.1 Cinzel,serif;color:var(--gold);text-decoration:none;letter-spacing:.5px;white-space:nowrap}
+.logo small{display:block;font:500 12px "Noto Sans TC";color:var(--dim);letter-spacing:0}
+.gs{flex:1;position:relative;min-width:220px}
+input,select{font:16px "Noto Sans TC",sans-serif;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:44px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.gs input{width:100%}
+.gsr{position:absolute;left:0;right:0;top:100%;background:var(--panel);border:1px solid var(--line);border-radius:0 0 8px 8px;max-height:60vh;overflow:auto;display:none}
+.gsr.on{display:block}
+.gsr button{display:flex;width:100%;gap:10px;justify-content:space-between;text-align:left;background:none;border:0;border-bottom:1px solid #2a2218;color:var(--ink);padding:9px 12px;font:inherit;cursor:pointer;min-height:44px;align-items:center}
+.gsr button:hover{background:var(--panel2)}
+nav.profs{display:flex;gap:4px;overflow-x:auto;padding:0 0 8px}
+nav.profs a{flex:none;padding:7px 12px;border-radius:6px;text-decoration:none;color:var(--dim);border:1px solid transparent;white-space:nowrap}
+nav.profs a.on{color:var(--gold);border-color:var(--gold2);background:#2a1f10}
+nav.profs a:hover{color:var(--ink)}
+nav.profs .sep{flex:none;width:1px;background:var(--line);margin:4px 4px}
+main{padding:20px 0 60px}
+h1{font:700 clamp(28px,5vw,44px)/1.05 Cinzel,"Noto Sans TC",serif;color:var(--gold);margin:4px 0 6px}
+h1 .en{font-size:.5em;color:var(--dim);margin-left:10px}
+h2{font:700 19px "Noto Sans TC";color:var(--gold);margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.lead{color:var(--dim);max-width:70ch;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--gold2);background:var(--panel2)}
+.card b{font-size:18px;color:var(--gold)}.card span{display:block;color:var(--dim);font-size:13px}
+.card .n{font:700 28px Cinzel,serif;color:var(--ink);margin-top:4px}
+.kind{font-size:13px;color:var(--dim);margin:16px 0 6px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:13px;border-bottom:1px solid var(--line);padding:8px 10px;white-space:nowrap}
+th[data-k]{cursor:pointer}th[data-k]:hover{color:var(--gold)}
+td{border-bottom:1px solid #251e15;padding:7px 10px;vertical-align:middle}
+tbody tr:hover{background:#1c1710}
+.rn{background:none;border:0;padding:0;font:inherit;color:var(--blue);cursor:pointer;text-align:left}
+.rn:hover{text-decoration:underline}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:1px 7px;border:1px solid currentColor;white-space:nowrap;line-height:1.6}
+.c-trainer{color:#d9cfb8}.c-auto{color:#9a9a9a}.c-vendor{color:var(--green)}.c-drop{color:var(--purple)}.c-quest{color:var(--orange)}.c-rep{color:var(--gold)}.c-special{color:var(--blue)}.c-crafted{color:#7fc7c0}.c-unknown{color:#6f6656}
+.new{color:var(--red);font-size:11px;font-weight:700;margin-left:6px;border:1px solid var(--red);border-radius:3px;padding:0 4px}
+.sk{font:700 15px Cinzel,serif}
+.t-apprentice{color:#d9cfb8}.t-journeyman{color:var(--green)}.t-expert{color:var(--blue)}.t-artisan{color:var(--purple)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.filters input{flex:1 1 220px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer;min-height:40px}
+.seg button.on{color:var(--gold);border-color:var(--gold2);background:#2a1f10}
+.count{color:var(--dim);font-size:13px;margin:4px 0 8px}
+.muted{color:var(--dim)}
+.small{font-size:13px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--gold2);border-radius:10px;max-width:min(560px,94vw);width:100%;padding:0}
+dialog::backdrop{background:#000a}
+.dh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:start}
+.dh h3{margin:0;font:700 20px "Noto Sans TC";color:var(--gold)}
+.db{padding:14px 18px 18px}
+.db dl{display:grid;grid-template-columns:8em 1fr;gap:6px 12px;margin:0}
+.db dt{color:var(--dim)}.db dd{margin:0}
+.x{background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;min-width:44px;min-height:44px;cursor:pointer;font-size:18px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.links a{padding:8px 12px;border:1px solid var(--line);border-radius:6px;text-decoration:none}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 4px;background:#222}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px;padding:18px 0 30px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--dim)}.stack td:empty{display:none}.db dl{grid-template-columns:6.5em 1fr}}
+.tt{background:#070605;border:1px solid #4a3d28;border-radius:6px;padding:10px 12px;margin:6px 0 10px;font-size:14px;line-height:1.45}
+.tt .l{display:flex;justify-content:space-between;gap:10px}.tt .tn{font-weight:700;font-size:15px}
+.q0{color:#9d9d9d}.q1{color:#fff}.q2{color:#1eff00}.q3{color:#0070dd}.q4{color:#a335ee}.q5{color:#ff8000}
+.tt .gr{color:#1eff00}.tt .mi{color:#ffd100}.tt .en{color:var(--dim);font-size:12px}
+.rg{list-style:none;padding:0;margin:4px 0 10px;display:grid;gap:4px}.rg li{display:flex;gap:8px;align-items:baseline}.rg b{font:700 14px Cinzel,serif;color:var(--ink);min-width:2.2em;text-align:right}
+.sec{font-weight:700;color:var(--gold);margin:16px 0 4px;font-size:15px}
+.ru{display:inline-flex;font:700 12px/1 Cinzel,"Noto Sans TC",serif;border-radius:3px;overflow:hidden;white-space:nowrap}
+.ru i{font-style:normal;padding:3px 5px;min-width:2.3em;text-align:center;color:#111}
+.ru .o{background:#ff8040}.ru .y{background:#ffd200}.ru .g{background:#40bf40}.ru .gy{background:#9a9a9a}
+.ru i.cur{outline:2px solid #fff;outline-offset:-2px}
+.rg li{position:relative}
+.rg .rn2{background:none;border:0;padding:0;font:inherit;cursor:help;text-align:left;border-bottom:1px dotted #6a5a40}
+.rg .rn2.mk{cursor:pointer;border-bottom-style:solid}
+.pop{display:none;position:fixed;left:0;top:0;z-index:20;background:#0a0907;border:1px solid var(--gold2);border-radius:6px;padding:7px 10px;font-size:12px;line-height:1.5;color:var(--ink);min-width:220px;max-width:min(380px,80vw);box-shadow:0 6px 18px #000c}
+.rg li:hover .pop,.rg li:focus-within .pop{display:block}
+.pop .mk2{background:none;border:0;padding:0;font:inherit;color:var(--blue);cursor:pointer;text-align:left}
+.pop .mk2:hover{text-decoration:underline}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <a class="logo" href="#home">Forever DB<small>魔獸世界：永恆 · 專業技能資料庫</small></a>
+  <div class="gs"><input id="q" type="search" placeholder="搜尋所有配方（中文或英文，例如 貓鼬、Thorium）" autocomplete="off" aria-label="搜尋配方"><div class="gsr" id="qr"></div></div>
+ </div>
+ <nav class="profs" id="nav"></nav>
+</div></header>
+<main class="wrap" id="view"><p class="muted">載入資料中…</p></main>
+<footer class="wrap">
+ 製作類專業的配方、材料、技能點數、取得方式與中文名稱來自 DungeonsForever（無限副本手冊）插件的專業模組資料（作者 圓圓）；採集專業與部分說明整理自 <a href="https://warcraft.wiki.gg/wiki/World_of_Warcraft:_Forever">warcraft.wiki.gg</a>（各專業 Forever 配方頁）、<a href="https://timesaver.gg/tools/wow-forever/merchants-favor/alchemy">timesaver.gg</a>（商人恩惠配方的聲望與花費）、<a href="https://metaforge.app/wow-forever/database/recipes">metaforge.app</a>（製皮與裁縫 270 以上的配方）、中文名稱來自 <a href="https://www.wowhead.com/forever/tw/">Wowhead 繁中版</a>，以法術 ID 與英文版配對；成品屬性與材料取自 <a href="https://github.com/nexus-devs/wow-classic-items">wow-classic-items</a>（經典版 1.13 資料），物品中文名稱取自 <a href="https://github.com/Questie/QuestieDB">QuestieDB</a> 永恆服繁中對照；<a href="https://www.method.gg/wow-forever/azerorth-commerce-authority-and-durotar-supply-and-logistics-reputation-guide">method.gg</a> 與 <a href="https://www.wow-professions.com/forever/merchants-favor-durotar-supply-azeroth-commerce">wow-professions.com</a>。資料擷取於 2026 年 12 月 16 日，遊戲仍持續改版，以遊戲內為準。自用查詢站，非官方。
+</footer>
+<dialog id="dlg"><div class="dh"><div><div id="dp" class="small muted"></div><h3 id="dt"></h3></div><button class="x" id="dx" aria-label="關閉">×</button></div><div class="db" id="dbody"></div></dialog>
+<script>
+{
+const SRC={trainer:"訓練師",auto:"自動學會",vendor:"商人購買",drop:"怪物掉落",quest:"任務獎勵",rep:"商人恩惠／聲望",special:"特殊訓練師",crafted:"製作取得",unknown:"來源未標明"};
+const SRCN={trainer:"向專業訓練師學習，付金幣即可。",auto:"學會該專業時自動獲得。",vendor:"向商人購買配方（通常是限量或特定地區商人）。",drop:"從怪物或地城首領身上掉落的配方物品。",quest:"完成任務後獲得。",rep:"向聯盟「Azeroth Commerce Authority」或部落「Durotar Supply and Logistics」的配方商人，用「商人恩惠（Merchant's Favor）」購買，部分需要聲望。",special:"由特殊訓練師教授（例如急救相關的治療藥水系列）。",crafted:"由其他專業製作取得。",unknown:"資料來源頁面未列出取得方式，可能是新內容尚未被整理。"};
+const TIER={apprentice:["學徒","1–75",5],journeyman:["熟練","76–150",10],expert:["專家","151–225",20],artisan:["工匠","226–300",35]};
+const TY={camping:"紮營物品",potion:"藥水",elixir:"藥劑",flask:"精煉藥劑",transmute:"轉化",reagent:"材料",consumable:"消耗品",enchant:"附魔",explosive:"炸藥",ammo:"彈藥／瞄準鏡",food:"食物",bandage:"繃帶",smelting:"熔煉",rank:"專業進階",bag:"背包",head:"頭部",shoulder:"肩部",back:"背部",chest:"胸部",wrist:"手腕",hands:"手部",waist:"腰部",legs:"腿部",feet:"腳部",weapon:"武器",offhand:"副手／盾牌",other:"其他","?":"其他"};
+const KIND={primary:"主要專業（製作）",gathering:"主要專業（採集）",secondary:"次要專業",special:"特殊技能（盜賊毒藥）"};
+const TOOL={blacksmith_hammer:"鍛造錘",arclight_spanner:"弧光扳手",runed_copper_rod:"符文銅棒",runed_silver_rod:"符文銀棒",runed_golden_rod:"符文金棒",runed_truesilver_rod:"符文真銀棒",runed_arcanite_rod:"符文奧金棒",gyromatic_micro_adjustor:"迴轉式微調器",philosophers_stone:"賢者之石"};
+const tyl=t=>(D.types&&D.types[t])||TY[t]||"其他";
+const VEND={alchemy:["Nina Surefire","Apothecary Durelle"],blacksmithing:["Stondry Darkhammer","Gor'mak"],cooking:["Kalsey Sanden","Aza'bek"],enchanting:["Alynsia","Beneris"],engineering:["Fritz Fizzle","Fizzlefuse"],leatherworking:["Daniel Stitchsong","Pawani"]};
+const CAMP={alchemy:"Mana Well（20，訓練師）→ Fermenter（140，Rath'mael 掉落）→ Alchemy Laboratory（300）",blacksmithing:"Sharpening Wheel（20）→ Anvil（140，掉落）→ Master Forge（300）",enchanting:"Arcane Salvager（140，掉落）→ Arcane Forge（300）",engineering:"Reagent Bot（20，任務）→ Repair Bot（140，掉落）→ Anarchist's Workbench（300）",leatherworking:"Camp Tent（20，任務）→ Tanning Rack（140，掉落）→ Sewing Machine（300，掉落）",tailoring:"Faction Banner（20，任務）→ Spinning Wheel（140，掉落）→ Loom（300，掉落）",herbalism:"Incense Candle（20，訓練師）→ Greenhouse（140，濕地挖掘場 Shadetooth 掉落）→ Seed Hybridizer（300，厄運之槌西區 Tendris Warpwood 掉落）",mining:"Lodestone（20，訓練師）→ Rock Garden（140，濕地挖掘場 Relic Guardian 掉落）→ Molten Foundry（300）",skinning:"Camp Chair（20，訓練師）→ Field Guide（140，哀嚎洞穴 Lady Anacondra 掉落）→ Trapper's Workbench（300）",cooking:"Basic → Journeyman（90，掉落）→ Expert Campfire Kit（200）→ Iron Oven（300）",firstaid:"First Aid Kit（20，訓練師）→ Toxin Study（140，掉落）→ Plague Doctor's Laboratory（300）",fishing:"Fish Bowl（20，訓練師）→ Fishing Rack（140，黑暗深淵 Gelihast 掉落）→ Fishing Hut（300，沉沒的神廟 Jammal'an 掉落）"};
+const NOTE={alchemy:"永恆服把一般治療藥水（Minor／Lesser／一般／Greater／Superior／Major Healing Potion）從鍊金移到了急救。鍊金 300 時可花 1000 商人恩惠取得專業認證（Certification）。",firstaid:"治療藥水改由急救製作。急救在 225 進入工匠階段需角色 35 級並完成相關任務；150 進入專家需購買手冊。",fishing:"專家階段：技能 150、角色 20 級，向藏寶海灣的 Old Man Heming 購買《Expert Fishing - The Bass and You》。工匠階段：技能 225、角色 35 級，完成塵泥沼澤 Nat Pagle 的任務。",cooking:"專家烹飪書在 150 取得；工匠階段需技能 225、角色 35 級並完成任務。",herbalism:"牛頭人種族天賦 Cultivation 可讓草藥點重複採集。永恆服新增 Marefoil、Demonsage（海加爾山，300），新手區另有初級訓練師與只能採一兩次的新資源點。",mining:"永恆服新增 Azerothium Bar（275）、Heavy Thorium Bar（300，礦石只在海加爾山）。",skinning:"可剝皮的怪物等級，21 級以上約需「怪物等級 ×5」的技能。",engineering:"地精與侏儒工程專精沿用經典；侏儒種族天賦為工程專精加成。"};
+const HERBS=[["Peacebloom 寧神花",1],["Silverleaf 銀葉草",1],["Earthroot 地根草",15],["Mageroyal 魔皇草",50],["Briarthorn 石南草",70],["Stranglekelp 荊棘藻",85],["Bruiseweed 跌打草",100],["Wild Steelbloom 野鋼花",115],["Grave Moss 墓地苔",120],["Kingsblood 皇血草",125],["Liferoot 活根草",150],["Fadeleaf 枯葉草",160],["Goldthorn 金棘草",170],["Khadgar's Whisker 卡德加的鬍鬚",185],["Wintersbite 冬刺草",195],["Firebloom 火焰花",205],["Purple Lotus 紫蓮花",210],["Arthas' Tears 阿爾薩斯之淚",220],["Sungrass 太陽草",230],["Blindweed 盲目草",235],["Ghost Mushroom 鬼魂菇",245],["Gromsblood 格羅姆之血",250],["Golden Sansam 黃金參",260],["Dreamfoil 夢葉草",270],["Mountain Silversage 山鼠草",280],["Plaguebloom 瘟疫花",285],["Icecap 冰蓋草",290],["Black Lotus 黑蓮花",300],["Marefoil（永恆新增）",300],["Demonsage（永恆新增）",300]];
+const ORES=[["Copper 銅礦",1],["Tin 錫礦",65],["Silver 銀礦",75],["Iron 鐵礦",125],["Gold 金礦",155],["Mithril 秘銀礦",175],["Truesilver 真銀礦",230],["Dark Iron 黑鐵礦（燃燒平原、灼熱峽谷）",230],["Small Thorium 瑟銀礦",245],["Rich Thorium 富瑟銀礦",275],["Heavy Thorium（永恆新增，海加爾山）",300]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let showA=false,D,P={},st={q:"",tier:"all",src:"all",ty:"all",onlyNew:false,sort:"s",dir:1,sk:""};
+const bopTag=r=>r.rb?` <span class="tag" style="color:#ff6b57" title="配方物品拾取後綁定，無法交易">配方拾綁</span>`:"";
+const srcTag=r=>`<span class="tag c-${r.c}">${SRC[r.c]}${r.c==="rep"&&r.mf?` · ${r.mf}`:""}</span>`;
+const bg=r=>r.bag?`<span style="color:var(--gold);font-weight:700">（${r.bag} 格）</span>`:"";
+const nm=r=>(r.z?`${esc(r.z)}${bg(r)}<span class="muted">（${esc(r.n)}）</span>`:esc(r.n)+bg(r));
+const newTag=r=>(r.new?'<span class="new">NEW</span>':"")+(r.ao?'<span class="new" style="color:#5aa9ff;border-color:#5aa9ff">聯盟限定</span>':"");
+const lvl=r=>TIER[r.t][2];
+const col=r=>{const c=r.x&&r.x.col;return c&&c[0]!=null?c:null};
+const skc=(r,k)=>{const c=col(r);if(!c||!k)return -1;return k<c[0]?-2:k<c[1]?0:k<c[2]?1:k<c[3]?2:3};
+const ru=r=>{const c=col(r);if(!c)return '<span class="muted small">—</span>';const k=skc(r,+st.sk);return `<span class="ru" title="橘：必定加點；黃：通常加點；綠：偶爾加點；灰：不再加點">${["o","y","g","gy"].map((cl,i)=>`<i class="${cl}${k===i?" cur":""}">${c[i]??"–"}</i>`).join("")}</span>`};
+function nav(cur){
+ const g=k=>D.profs.filter(p=>p.kind===k).map(p=>`<a href="#${p.key}" class="${cur===p.key?"on":""}">${p.zh}</a>`).join("");
+ $("#nav").innerHTML=`<a href="#home" class="${cur==="home"?"on":""}">首頁</a><span class="sep"></span>${g("primary")}<span class="sep"></span>${g("gathering")}<span class="sep"></span>${g("secondary")}<span class="sep"></span>${g("special")}`;
+}
+function home(){
+ nav("home");
+ const tot=D.recipes.length, by=k=>D.recipes.filter(r=>r.c===k).length;
+ const order=["trainer","drop","vendor","rep","quest","auto","special","crafted","unknown"];
+ const col={trainer:"#d9cfb8",auto:"#9a9a9a",vendor:"#3fd27a",drop:"#b77cff",quest:"#ff9d3b",rep:"#e8b54a",special:"#5aa9ff",crafted:"#7fc7c0",unknown:"#4b4336"};
+ const cards=k=>D.profs.filter(p=>p.kind===k).map(p=>{const rs=D.recipes.filter(r=>r.p===p.key);return `<a class="card" href="#${p.key}"><b>${p.zh}</b><span>${p.en}</span><div class="n">${rs.length}</div><span>筆配方／技法 · 新增 ${rs.filter(r=>r.new).length}</span></a>`}).join("");
+ $("#view").innerHTML=`
+ <h1>專業技能資料庫</h1>
+ <p class="lead">收錄《魔獸世界：永恆》（World of Warcraft: Forever，2026 年 11 月 4 日上線，等級上限 60）${D.profs.length} 個專業共 ${tot} 筆配方，每筆含所需技能、取得方式，以及學習該階段所需的角色等級。點專業進入列表，或用上方搜尋框跨專業查詢。</p>
+ <div class="box"><div class="small muted">全部配方的取得方式分布</div>
+ <div class="bar">${order.map(k=>`<i style="width:${by(k)/tot*100}%;background:${col[k]}"></i>`).join("")}</div>
+ <div class="legend">${order.map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col[k]};margin-right:5px"></i>${SRC[k]} ${by(k)}</span>`).join("")}</div></div>
+ <div class="kind">主要專業（製作，最多選兩個主要專業）</div><div class="grid">${cards("primary")}</div>
+ <div class="kind">主要專業（採集）</div><div class="grid">${cards("gathering")}</div>
+ <div class="kind">次要專業（不佔主要專業名額）</div><div class="grid">${cards("secondary")}</div>
+ <div class="kind">特殊技能</div><div class="grid">${cards("special")}</div>
+ <h2>專業階段與角色等級</h2>
+ <div class="scroll"><table><thead><tr><th>階段</th><th>技能範圍</th><th>學習所需角色等級</th></tr></thead><tbody>${Object.values(TIER).map(t=>`<tr><td>${t[0]}</td><td class="sk">${t[1]}</td><td>${t[2]}</td></tr>`).join("")}</tbody></table></div>
+ <p class="small muted">經典版規則：學徒 5 級、熟練 10 級、專家 20 級、工匠 35 級。永恆服的釣魚、急救、烹飪頁面也寫明專家 20 級、工匠 35 級，所以沿用這組數字；新手區新增的初級訓練師可能讓學徒更早學。配方本身大多沒有角色等級限制，列表中的「角色等級」是指學到該技能階段的最低等級。</p>
+ <h2>永恆服的專業改動重點</h2>
+ <div class="cols">
+ <div class="box"><b>商人恩惠（Merchant's Favor）配方</b><p class="small">高階新配方向聯盟 Azeroth Commerce Authority（赤脊山 三角路口 44 9.7 71.8 附近）或部落 Durotar Supply and Logistics（貧瘠之地 十字路口附近 49.4 28.9）的配方商人購買。在野外或地城取得 Waylaid Crate，裝滿指定材料後交給 Marcy Baker（聯盟）或 Dokimi（部落）換聲望與恩惠，Craftsman's Writ 也能加聲望。價格 30 到 360，分為不需聲望、友善、崇敬三檔。</p></div>
+ <div class="box"><b>紮營系統（Camping）</b><p class="small">每個專業都有三階紮營物品（技能 20／140／300），放在烹飪營火旁，在營地休息或製作滿 1 分鐘可得增益（不能與職業增益同時生效）。第 1 階多由訓練師或專業任務給予，第 2、3 階多從地城首領掉落。</p></div>
+ <div class="box"><b>其他改動</b><p class="small">治療藥水從鍊金移到急救；護甲類專業新增大量拾取綁定圖樣；新手區有初級訓練師與只能採一兩次的資源點；各專業新增專屬材料包（亞麻 6 格到無底 20 格）。帳號傳承系統（Legacy）有專業天賦，例如 Working Overtime 與每日自動加 1 點的 Dedicated Study。</p></div>
+ </div>`;
+}
+function filtered(key){
+ const q=st.q.trim().toLowerCase();
+ let rs=D.recipes.filter(r=>r.p===key&&(showA||!r.ao)&&(st.tier==="all"||r.t===st.tier)&&(st.src==="all"||r.c===st.src)&&(st.ty==="all"||r.ty===st.ty)&&(!st.onlyNew||r.new)&&(!st.sk||(skc(r,+st.sk)>=0&&skc(r,+st.sk)<3))&&(!q||r.n.toLowerCase().includes(q)||(r.z||"").includes(q)));
+ const k=st.sort,d=st.dir;
+ rs.sort((a,b)=>(k==="n"?(a.z||a.n).localeCompare(b.z||b.n,"zh-Hant"):k==="c"?SRC[a.c].localeCompare(SRC[b.c]):k==="mf"?(a.mf||0)-(b.mf||0):k==="g"?((col(a)||[0,0,0,0])[3]-(col(b)||[0,0,0,0])[3]):a.s-b.s)*d||a.s-b.s||a.n.localeCompare(b.n));
+ return rs;
+}
+function prof(key){
+ const p=P[key]; nav(key);
+ const all=D.recipes.filter(r=>r.p===key);
+ const tiers=["all","apprentice","journeyman","expert","artisan"];
+ const srcs=["all",...Object.keys(SRC).filter(k=>all.some(r=>r.c===k))];
+ const tys=["all",...[...new Set(all.map(r=>r.ty))].sort((a,b)=>tyl(a).localeCompare(tyl(b),"zh-Hant"))];
+ const v=VEND[key];
+ const extra=key==="herbalism"?`<h2>草藥與所需技能</h2><div class="scroll"><table class="stack"><thead><tr><th>草藥</th><th>技能</th></tr></thead><tbody>${HERBS.map(h=>`<tr><td>${h[0]}</td><td class="sk">${h[1]}</td></tr>`).join("")}</tbody></table></div><p class="small muted">中文名為經典版常見譯名，僅供參考。</p>`:key==="mining"?`<h2>礦脈與所需技能</h2><div class="scroll"><table class="stack"><thead><tr><th>礦脈</th><th>技能</th></tr></thead><tbody>${ORES.map(h=>`<tr><td>${h[0]}</td><td class="sk">${h[1]}</td></tr>`).join("")}</tbody></table></div>`:"";
+ $("#view").innerHTML=`
+ <h1>${p.zh}<span class="en">${p.en}</span></h1>
+ <p class="lead">${KIND[p.kind]} · 共 ${all.length} 筆 · 永恆服新增或修改 ${all.filter(r=>r.new).length} 筆。${NOTE[key]||""}</p>
+ <div class="cols">
+  ${CAMP[key]?`<div class="box"><b>紮營物品</b><p class="small">${CAMP[key]}</p></div>`:""}
+  ${v?`<div class="box"><b>商人恩惠配方商人</b><p class="small">聯盟：${v[0]}（赤脊山 三角路口營地）<br>部落：${v[1]}（貧瘠之地 十字路口附近營地）<br>列表中金色「商人恩惠」標籤後的數字是價格。</p></div>`:""}
+ </div>
+ ${extra}
+ <h2>配方列表</h2>
+ <div class="filters"><input id="fq" type="search" placeholder="在 ${p.zh} 中搜尋" value="${esc(st.q)}" aria-label="篩選名稱">
+ <select id="fty" aria-label="類型">${tys.map(t=>`<option value="${t}" ${st.ty===t?"selected":""}>${t==="all"?"全部類型":tyl(t)}</option>`).join("")}</select>
+ <label class="small">我的技能 <input id="fsk" type="number" min="1" max="325" inputmode="numeric" placeholder="例如 150" value="${esc(st.sk)}" style="width:7.5em" aria-label="我的技能等級"></label>
+ <label class="small"><input type="checkbox" id="fally" ${showA?"checked":""} style="min-height:auto"> 顯示聯盟限定（${all.filter(r=>r.ao).length}）</label>
+ <label class="small"><input type="checkbox" id="fnew" ${st.onlyNew?"checked":""} style="min-height:auto"> 只看永恆新增</label></div>
+ <div class="filters"><div class="seg" id="ftier">${tiers.map(t=>`<button data-v="${t}" class="${st.tier===t?"on":""}">${t==="all"?"全部階段":TIER[t][0]+" "+TIER[t][1]}</button>`).join("")}</div></div>
+ <div class="filters"><div class="seg" id="fsrc">${srcs.map(s=>`<button data-v="${s}" class="${st.src===s?"on":""}">${s==="all"?"全部來源":SRC[s]}</button>`).join("")}</div></div>
+ <div class="count" id="cnt"></div>
+ <div class="scroll"><table class="stack" id="tbl"><thead><tr><th data-k="n">名稱</th><th data-k="s">技能</th><th data-k="g">升級範圍</th><th>類型</th><th data-k="c">取得方式</th><th data-k="mf">恩惠／聲望</th><th>角色等級</th></tr></thead><tbody></tbody></table></div>
+ ${extra?"":""}`;
+ const draw=()=>{const rs=filtered(key);$("#cnt").textContent=`顯示 ${rs.length} / ${all.length} 筆`+(st.sk?`，只列出技能 ${st.sk} 時已學得到、還能加點的配方，白框是目前的顏色`:"");
+  $("#tbl tbody").innerHTML=rs.map(r=>`<tr><td><button class="rn" data-id="${r.id}">${nm(r)}</button>${newTag(r)}</td><td class="sk t-${r.t}">${r.s}</td><td data-l="升級範圍">${ru(r)}</td><td class="small">${tyl(r.ty)}</td><td>${srcTag(r)}${bopTag(r)}${r.d?`<div class="small muted">${esc(r.d)}</div>`:""}</td><td class="small">${r.c==="rep"?`${r.r?({Friendly:"友善",Honored:"崇敬"}[r.r]||r.r):"不需聲望"}${r.mf?` · ${r.mf} 恩惠`:""}`:""}</td><td class="small">${lvl(r)}+</td></tr>`).join("")||`<tr><td colspan="6" class="muted">沒有符合條件的配方</td></tr>`};
+ draw();
+ $("#fq").oninput=e=>{st.q=e.target.value;draw()};
+ $("#fty").onchange=e=>{st.ty=e.target.value;draw()};
+ $("#fnew").onchange=e=>{st.onlyNew=e.target.checked;draw()};
+ $("#fally").onchange=e=>{showA=e.target.checked;draw()};
+ $("#fsk").oninput=e=>{st.sk=e.target.value.trim();draw()};
+ for(const [id,f] of [["#ftier","tier"],["#fsrc","src"]]) $(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;st[f]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));draw()};
+ $("#tbl thead").onclick=e=>{const k=e.target.dataset.k;if(!k)return;st.dir=st.sort===k?-st.dir:1;st.sort=k;draw()};
+}
+const QC={Poor:0,Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5};
+const SLOT={Head:"頭部",Neck:"頸部",Shoulder:"肩部",Back:"背部",Chest:"胸部",Shirt:"襯衣",Tabard:"外袍",Wrist:"手腕",Hands:"手",Waist:"腰部",Legs:"腿部",Feet:"腳",Finger:"手指",Trinket:"飾品","One-Hand":"單手","Two-Hand":"雙手","Main Hand":"主手","Off Hand":"副手","Held In Off-hand":"副手物品",Ranged:"遠程",Projectile:"彈藥",Bag:"背包",Ammo:"彈藥",Thrown:"投擲",Relic:"聖物"};
+const SUB={Cloth:"布甲",Leather:"皮甲",Mail:"鎖甲",Plate:"鎧甲",Shield:"盾牌",Sword:"劍",Axe:"斧",Mace:"錘",Dagger:"匕首",Staff:"法杖",Polearm:"長柄武器",Gun:"槍械",Bow:"弓",Crossbow:"弩",Arrow:"箭",Bullet:"子彈",Fist:"拳套",Wand:"魔杖"};
+const STAT={Stamina:"耐力",Strength:"力量",Agility:"敏捷",Intellect:"智力",Spirit:"精神","Fire Resistance":"火焰抗性","Frost Resistance":"冰霜抗性","Nature Resistance":"自然抗性","Shadow Resistance":"暗影抗性","Arcane Resistance":"秘法抗性","All Resistances":"所有抗性"};
+const CLS={Warrior:"戰士",Paladin:"聖騎士",Hunter:"獵人",Rogue:"盜賊",Priest:"牧師",Shaman:"薩滿",Mage:"法師",Warlock:"術士",Druid:"德魯伊"};
+function trl(t){
+ let m;
+ if(m=t.match(/^Item Level (\d+)$/))return "物品等級 "+m[1];
+ if(m=t.match(/^Requires Level (\d+)$/))return "需要等級 "+m[1];
+ if(m=t.match(/^(\d+) Armor$/))return m[1]+" 點護甲";
+ if(m=t.match(/^([+-]\d+) (.+)$/))if(STAT[m[2]])return m[1]+" "+STAT[m[2]];
+ if(m=t.match(/^Durability (\d+) \/ (\d+)$/))return `耐久度 ${m[1]} / ${m[2]}`;
+ if(m=t.match(/^(\d+) - (\d+) (\w+ )?Damage$/))return `${m[1]} - ${m[2]} ${m[3]?m[3].trim()+" ":""}傷害`;
+ if(m=t.match(/^Speed ([\d.]+)$/))return "速度 "+m[1];
+ if(m=t.match(/^\(([\d.]+) damage per second\)$/))return `（每秒傷害 ${m[1]}）`;
+ if(m=t.match(/^Classes: (.+)$/))return "職業："+m[1].split(", ").map(c=>CLS[c]||c).join("、");
+ if(m=t.match(/^(\d+) Slot (.+)$/))return `${m[1]} 格${m[2]==="Bag"?"背包":m[2]}`;
+ if(m=t.match(/^Requires (.+) \((\d+)\)$/)){const p=D.profs.find(x=>x.en===m[1]);if(p)return `需要${p.zh}（${m[2]}）`}
+ const fix={"Binds when picked up":"拾取後綁定","Binds when equipped":"裝備後綁定","Binds when used":"使用後綁定","Unique":"唯一","Quest Item":"任務物品"};
+ if(fix[t])return fix[t];
+ if(SLOT[t])return SLOT[t]; if(SUB[t])return SUB[t];
+ if(m=t.match(/^(Equip|Use|Chance on hit): (.+)$/))return ({Equip:"裝備：",Use:"使用：","Chance on hit":"擊中時可能："}[m[1]])+m[2];
+ return t;
+}
+const iname=(id,fb)=>{const it=D.items[id];return it?(it.z?esc(it.z):esc(it.n)):esc(fb||id)};
+function product(r){
+ const x=r.x; if(!x)return r.p==="herbalism"||r.p==="skinning"||r.p==="fishing"?"":`<div class="sec">成品與材料</div><div class="small muted">目前找不到這個配方的成品資料。${r.new?"這是永恆服新增的配方，公開資料庫還沒收錄它的物品屬性。":r.p==="enchanting"?"附魔不會產生實體物品，而這個附魔是向訓練師學的，沒有配方物品可以查效果和材料。":"這個配方不是永恆服新增的，但經典版 1.13 資料庫裡找不到對應的物品。多半是探索賽季（Season of Discovery）帶進來的內容，或是永恆服改了名稱。"}可以用下方的 Wowhead 連結查看。</div>`;
+ let h="";
+ if(x.tt){
+  const q=x.q??1;
+  const rows=x.tt.map((l,i)=>{
+   if(i===0)return `<div class="tn q${q}">${esc(x.z||x.en||l[0])}${x.a&&x.a[1]>1?` ×${x.a[0]===x.a[1]?x.a[0]:x.a[0]+"–"+x.a[1]}`:""}</div>`;
+   if(l[1]==="alignRight")return "";
+   const nxt=x.tt[i+1],right=nxt&&nxt[1]==="alignRight"?`<span>${esc(trl(nxt[0]))}</span>`:"";
+   const cls=l[1]==="Uncommon"?"gr":l[1]==="Misc"?"mi":"";
+   return `<div class="l ${cls}"><span>${esc(trl(l[0]))}</span>${right}</div>`}).join("");
+  h+=`<div class="sec">成品</div><div class="tt">${rows}</div>`;
+ }else if(x.i){
+  h+=`<div class="sec">成品</div><div class="tt"><div class="tn q${x.q??1}">${esc(x.z||x.en)}${x.a&&x.a[1]>1?` ×${x.a[0]===x.a[1]?x.a[0]:x.a[0]+"–"+x.a[1]}`:""}</div>${x.il?`<div class="mi">物品等級 ${x.il}</div>`:""}${x.b===1?"<div>拾取後綁定</div>":x.b===2?"<div>裝備後綁定</div>":""}${x.rl?`<div>需要等級 ${x.rl}</div>`:""}<div class="small muted">這是永恆服新物品，詳細屬性還沒有公開資料可對，請點下方 Wowhead 查看。</div></div>`;
+ }
+ if(x.desc)h+=`<div class="sec">${x.i?"效果":"附魔效果"}</div><div class="tt"><div class="gr">${esc(x.desc)}</div></div>`;
+ if(x.rg&&x.rg.length)h+=`<div class="sec">所需材料</div><ul class="rg">${x.rg.map(([id,n])=>{const it=D.items[id]||{},cr=it.cr||[];
+  const pop=it.s?`<div class="pop">${it.s.map(l=>{const m=l.match(/^(.+?製作：)(.+)$/);if(m){const rid=cr.find(c=>{const rr=D.recipes.find(z=>z.id===c);return rr&&(rr.z||rr.n)===m[2]});if(rid)return `<div>${esc(m[1])}<button class="mk2" data-id="${rid}">${esc(m[2])}</button></div>`}return `<div>${esc(l)}</div>`}).join("")}</div>`:"";
+  return `<li><b>${n}×</b><button class="rn2 q${it.q??1}${cr.length?" mk":""}" ${cr.length?`data-id="${cr[0]}"`:""} title="${cr.length?"點擊查看製作配方":""}">${iname(id)}</button>${pop}</li>`}).join("")}</ul>`;
+ else h+=`<div class="small muted">材料資料尚未收錄。</div>`;
+ const ex=[];if(x.st)ex.push("製作地點："+esc(x.st));if(x.tools)ex.push("需要工具："+x.tools.map(t=>TOOL[t]||t).join("、"));if(x.cd)ex.push("冷卻時間："+(x.cd>=86400?x.cd/86400+" 天":x.cd>=3600?x.cd/3600+" 小時":x.cd/60+" 分鐘"));
+ if(x.col&&x.col[0]!=null)ex.push(`技能點數：<span style="color:#ff8040">${x.col[0]}</span> / <span style="color:#ffff00">${x.col[1]}</span> / <span style="color:#40bf40">${x.col[2]}</span> / <span style="color:#808080">${x.col[3]}</span>（橘、黃、綠、灰）`);
+ if(ex.length)h+=`<div class="small" style="margin-top:8px;display:grid;gap:3px">${ex.map(e=>`<div>${e}</div>`).join("")}</div>`;
+
+ return h;
+}
+function detail(id){
+ const r=D.recipes.find(x=>x.id===+id),p=P[r.p],t=TIER[r.t];
+ $("#dp").textContent=`${p.zh} ${p.en}`;
+ $("#dt").innerHTML=esc((r.x&&r.x.z)||r.z||r.n)+bg(r)+newTag(r);
+ const repTxt=r.c==="rep"?`<dt>商人恩惠</dt><dd>${r.mf?r.mf+" 商人貢獻點":"價格未列"}；聲望 ${r.r?({Friendly:"友善",Honored:"崇敬"}[r.r]||r.r):"不需"}${VEND[r.p]?`<div class="small muted">聯盟 ${VEND[r.p][0]}／部落 ${VEND[r.p][1]}</div>`:""}</dd>`:"";
+ $("#dbody").innerHTML=`<dl>
+ <dt>所需技能</dt><dd><span class="sk t-${r.t}">${r.s}</span>${r.s>300?' <span class="small muted">（超過 300，永恆服新增的高階配方）</span>':""}</dd>
+ <dt>專業階段</dt><dd>${t[0]}（${t[1]}）</dd>
+ <dt>角色等級</dt><dd>${t[2]} 級以上可學到此階段</dd>
+ <dt>類型</dt><dd>${tyl(r.ty)}</dd>
+ <dt>取得方式</dt><dd>${srcTag(r)}${bopTag(r)}${r.src?r.src.map(l=>`<div>${esc(l)}</div>`).join(""):r.d?`<div>${esc(r.d)}</div>`:""}${r.r?`<div class="small">需要聲望：${esc(r.r)}</div>`:""}<div class="small muted" style="margin-top:4px">${SRCN[r.c]}</div></dd>
+ ${repTxt}
+ </dl>
+ ${product(r)}
+ <div class="links"><a href="https://www.wowhead.com/forever/tw/search?q=${encodeURIComponent(r.z||r.n)}">Wowhead 搜尋</a><a href="https://warcraft.wiki.gg/wiki/${p.wiki}">Wiki 配方頁</a></div>`;
+ const dg=$("#dlg");if(!dg.open)dg.showModal();dg.scrollTop=0;$("#dbody").scrollTop=0;
+}
+function route(){
+ const h=location.hash.slice(1);
+ if(P[h]){if(route.last!==h){st={q:"",tier:"all",src:"all",ty:"all",onlyNew:false,sort:"s",dir:1,sk:""}}route.last=h;prof(h)}else{route.last="home";home()}
+ window.scrollTo(0,0);
+}
+document.addEventListener("mouseover",e=>{const li=e.target.closest(".rg li");if(!li||li.contains(e.relatedTarget))return;const p=li.querySelector(".pop");if(!p)return;
+ p.style.display="block";const w=p.offsetWidth,h=p.offsetHeight;let x=e.clientX+6,y=e.clientY-h-4;
+ if(x+w>innerWidth-8)x=Math.max(8,innerWidth-w-8);if(y<8)y=e.clientY+18;p.style.left=x+"px";p.style.top=y+"px";p.style.display=""});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b){$("#qr").classList.remove("on");detail(b.dataset.id)}});
+$("#dx").onclick=()=>$("#dlg").close();
+$("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()});
+$("#q").addEventListener("input",e=>{
+ const q=e.target.value.trim().toLowerCase(),box=$("#qr");
+ if(q.length<1||(q.length<2&&/^[\x00-\x7f]+$/.test(q))){box.classList.remove("on");return}
+ const rs=D.recipes.filter(r=>((showA||!r.ao)&&(r.n.toLowerCase().includes(q)||(r.z||"").includes(q)))).slice(0,40);
+ box.innerHTML=rs.map(r=>`<button data-id="${r.id}"><span>${nm(r)}${newTag(r)}</span><span class="small muted">${P[r.p].zh} · <span class="sk t-${r.t}">${r.s}</span> · ${SRC[r.c]}</span></button>`).join("")||'<div class="small muted" style="padding:10px 12px">找不到配方</div>';
+ box.classList.add("on");
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".gs"))$("#qr").classList.remove("on")});
+window.addEventListener("hashchange",route);
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;d.profs.forEach(p=>P[p.key]=p);route()}).catch(()=>{$("#view").innerHTML='<p class="muted">資料載入失敗，請重新整理。</p>'});
+}
+</script>
+</body>
+</html>
