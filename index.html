@@ -174,6 +174,14 @@ function filtered(key){
  rs.sort((a,b)=>(k==="n"?(a.z||a.n).localeCompare(b.z||b.n,"zh-Hant"):k==="c"?SRC[a.c].localeCompare(SRC[b.c]):k==="mf"?(a.mf||0)-(b.mf||0):k==="g"?((col(a)||[0,0,0,0])[3]-(col(b)||[0,0,0,0])[3]):a.s-b.s)*d||a.s-b.s||a.n.localeCompare(b.n));
  return rs;
 }
+function rankBox(key){
+ const rs=D.ranks&&D.ranks[key];if(!rs)return "";
+ const RN={expert:"專家（技能上限 225）",artisan:"大師（技能上限 300）"},M={trainer:"找訓練師學習",book:"向 NPC 購買專業書籍",quest:"完成任務解鎖"};
+ return `<h2>專業進階 NPC（部落）</h2><div class="cols">${rs.map(r=>`<div class="box"><b>${RN[r.rank]||r.rank}</b>
+ <p class="small muted" style="margin:4px 0 8px">技能 ${r.sk} 以上、角色 ${r.lv} 級可進階 · ${M[r.m]||r.m}</p>
+ ${r.tr.length?`<table class="small"><tbody>${r.tr.map(t=>`<tr><td>${esc(t.n)}${t.extra&&t.extra.filter(Boolean).length?`<div class="muted">${t.extra.filter(Boolean).map(esc).join("<br>")}</div>`:""}</td><td>${esc(t.z)}</td><td style="white-space:nowrap">${t.x!=null?`${t.x}, ${t.y}`:""}</td></tr>`).join("")}</tbody></table>`:`<p class="small muted">插件沒有列部落可用的 NPC。</p>`}
+ </div>`).join("")}</div>`;
+}
 function prof(key){
  const p=P[key]; nav(key);
  const all=D.recipes.filter(r=>r.p===key);
@@ -189,6 +197,7 @@ function prof(key){
   ${CAMP[key]?`<div class="box"><b>紮營物品</b><p class="small">${CAMP[key]}</p></div>`:""}
   ${v?`<div class="box"><b>商人恩惠配方商人</b><p class="small">聯盟：${v[0]}（赤脊山 三角路口營地）<br>部落：${v[1]}（貧瘠之地 十字路口附近營地）<br>列表中金色「商人恩惠」標籤後的數字是價格。</p></div>`:""}
  </div>
+ ${rankBox(key)}
  ${extra}
  <h2>配方列表</h2>
  <div class="filters"><input id="fq" type="search" placeholder="在 ${p.zh} 中搜尋" value="${esc(st.q)}" aria-label="篩選名稱">
