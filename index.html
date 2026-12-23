@@ -127,12 +127,12 @@ const HERBS=[["Peacebloom 寧神花",1],["Silverleaf 銀葉草",1],["Earthroot �
 const ORES=[["Copper 銅礦",1],["Tin 錫礦",65],["Silver 銀礦",75],["Iron 鐵礦",125],["Gold 金礦",155],["Mithril 秘銀礦",175],["Truesilver 真銀礦",230],["Dark Iron 黑鐵礦（燃燒平原、灼熱峽谷）",230],["Small Thorium 瑟銀礦",245],["Rich Thorium 富瑟銀礦",275],["Heavy Thorium（永恆新增，海加爾山）",300]];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let showA=false,D,P={},st={q:"",tier:"all",src:"all",ty:"all",onlyNew:false,sort:"s",dir:1,sk:""};
+let showA=false,D,P={},st={q:"",tier:"all",src:"all",ty:"all",onlyNew:false,sort:"s",dir:1,sk:"",spec:""};
 const bopTag=r=>r.rb?` <span class="tag" style="color:#ff6b57" title="配方物品拾取後綁定，無法交易">配方拾綁</span>`:"";
 const srcTag=r=>`<span class="tag c-${r.c}">${SRC[r.c]}${r.c==="rep"&&r.mf?` · ${r.mf}`:""}</span>`;
 const bg=r=>r.bag?`<span style="color:var(--gold);font-weight:700">（${r.bag} 格）</span>`:"";
 const nm=r=>(r.z?`${esc(r.z)}${bg(r)}<span class="muted">（${esc(r.n)}）</span>`:esc(r.n)+bg(r));
-const newTag=r=>(r.new?'<span class="new">NEW</span>':"")+(r.ao?'<span class="new" style="color:#5aa9ff;border-color:#5aa9ff">聯盟限定</span>':"");
+const newTag=r=>(r.spec?`<span class="new" style="color:#e8b54a;border-color:#e8b54a">${esc(r.spec)}</span>`:"")+(r.new?'<span class="new">NEW</span>':"")+(r.ao?'<span class="new" style="color:#5aa9ff;border-color:#5aa9ff">聯盟限定</span>':"");
 const lvl=r=>TIER[r.t][2];
 const col=r=>{const c=r.x&&r.x.col;return c&&c[0]!=null?c:null};
 const skc=(r,k)=>{const c=col(r);if(!c||!k)return -1;return k<c[0]?-2:k<c[1]?0:k<c[2]?1:k<c[3]?2:3};
@@ -169,10 +169,23 @@ function home(){
 }
 function filtered(key){
  const q=st.q.trim().toLowerCase();
- let rs=D.recipes.filter(r=>r.p===key&&(showA||!r.ao)&&(st.tier==="all"||r.t===st.tier)&&(st.src==="all"||r.c===st.src)&&(st.ty==="all"||r.ty===st.ty)&&(!st.onlyNew||r.new)&&(!st.sk||(skc(r,+st.sk)>=0&&skc(r,+st.sk)<3))&&(!q||r.n.toLowerCase().includes(q)||(r.z||"").includes(q)));
+ let rs=D.recipes.filter(r=>r.p===key&&(showA||!r.ao)&&(st.tier==="all"||r.t===st.tier)&&(st.src==="all"||r.c===st.src)&&(st.ty==="all"||r.ty===st.ty)&&(!st.onlyNew||r.new)&&(!st.spec||(st.spec==="none"?!r.spec:r.spec===st.spec))&&(!st.sk||(skc(r,+st.sk)>=0&&skc(r,+st.sk)<3))&&(!q||r.n.toLowerCase().includes(q)||(r.z||"").includes(q)));
  const k=st.sort,d=st.dir;
  rs.sort((a,b)=>(k==="n"?(a.z||a.n).localeCompare(b.z||b.n,"zh-Hant"):k==="c"?SRC[a.c].localeCompare(SRC[b.c]):k==="mf"?(a.mf||0)-(b.mf||0):k==="g"?((col(a)||[0,0,0,0])[3]-(col(b)||[0,0,0,0])[3]):a.s-b.s)*d||a.s-b.s||a.n.localeCompare(b.n));
  return rs;
+}
+function specBox(key){
+ const ss=D.specs&&D.specs[key];if(!ss)return "";
+ const loc=t=>`${esc(t.n)}（${esc(t.z)}${t.x!=null?` ${t.x}, ${t.y}`:""}）`;
+ const grp=g=>g.endsWith("_weaponsmith")?"需先成為武器鍛造，三選一":"同專業只能選一種";
+ return `<h2>專精（部落）</h2><div class="cols">${ss.map(p=>`<div class="box"><b>${esc(p.n)}</b> <span class="small muted">專屬配方 ${p.cnt} 筆</span>
+ <p class="small muted" style="margin:4px 0 8px">技能 ${p.sk}、角色 ${p.lv} 級 · ${grp(p.grp)}</p>
+ <div class="small">任務：${p.q?esc(p.q):"專精任務"}，找 ${loc(p.giver)}</div>
+ ${p.pre&&p.pre.length?`<div class="small">前置任務：${p.pre.map(esc).join("、")}</div>`:""}
+ ${p.turn&&p.turn.length?`<div class="small">需繳交：${p.turn.map(esc).join("、")}</div>`:""}
+ ${p.tr&&p.tr.length?`<div class="small">專精訓練師：${p.tr.map(loc).join("、")}</div>`:""}
+ <div style="margin-top:8px"><button data-spec="${esc(p.n)}" style="background:var(--panel2);border:1px solid var(--line);color:var(--gold);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px">只看這個專精的配方</button></div>
+ </div>`).join("")}</div>`;
 }
 function rankBox(key){
  const rs=D.ranks&&D.ranks[key];if(!rs)return "";
@@ -198,9 +211,11 @@ function prof(key){
   ${v?`<div class="box"><b>商人恩惠配方商人</b><p class="small">聯盟：${v[0]}（赤脊山 三角路口營地）<br>部落：${v[1]}（貧瘠之地 十字路口附近營地）<br>列表中金色「商人恩惠」標籤後的數字是價格。</p></div>`:""}
  </div>
  ${rankBox(key)}
+ ${specBox(key)}
  ${extra}
  <h2>配方列表</h2>
  <div class="filters"><input id="fq" type="search" placeholder="在 ${p.zh} 中搜尋" value="${esc(st.q)}" aria-label="篩選名稱">
+ ${D.specs&&D.specs[key]?`<select id="fspec" aria-label="專精"><option value="">全部專精</option><option value="none" ${st.spec==="none"?"selected":""}>不需專精</option>${D.specs[key].map(p=>`<option value="${esc(p.n)}" ${st.spec===p.n?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`:""}
  <select id="fty" aria-label="類型">${tys.map(t=>`<option value="${t}" ${st.ty===t?"selected":""}>${t==="all"?"全部類型":tyl(t)}</option>`).join("")}</select>
  <label class="small">我的技能 <input id="fsk" type="number" min="1" max="325" inputmode="numeric" placeholder="例如 150" value="${esc(st.sk)}" style="width:7.5em" aria-label="我的技能等級"></label>
  <label class="small"><input type="checkbox" id="fally" ${showA?"checked":""} style="min-height:auto"> 顯示聯盟限定（${all.filter(r=>r.ao).length}）</label>
@@ -216,6 +231,8 @@ function prof(key){
  $("#fq").oninput=e=>{st.q=e.target.value;draw()};
  $("#fty").onchange=e=>{st.ty=e.target.value;draw()};
  $("#fnew").onchange=e=>{st.onlyNew=e.target.checked;draw()};
+ if($("#fspec"))$("#fspec").onchange=e=>{st.spec=e.target.value;draw()};
+ $("#view").querySelectorAll("[data-spec]").forEach(b=>b.onclick=e=>{e.stopPropagation();st.spec=b.dataset.spec;$("#fspec").value=st.spec;draw();$("#tbl").scrollIntoView({behavior:"smooth"})});
  $("#fally").onchange=e=>{showA=e.target.checked;draw()};
  $("#fsk").oninput=e=>{st.sk=e.target.value.trim();draw()};
  for(const [id,f] of [["#ftier","tier"],["#fsrc","src"]]) $(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;st[f]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));draw()};
@@ -281,7 +298,7 @@ function detail(id){
  <dt>所需技能</dt><dd><span class="sk t-${r.t}">${r.s}</span>${r.s>300?' <span class="small muted">（超過 300，永恆服新增的高階配方）</span>':""}</dd>
  <dt>專業階段</dt><dd>${t[0]}（${t[1]}）</dd>
  <dt>角色等級</dt><dd>${t[2]} 級以上可學到此階段</dd>
- <dt>類型</dt><dd>${tyl(r.ty)}</dd>
+ <dt>類型</dt><dd>${tyl(r.ty)}</dd>${r.spec?`<dt>需要專精</dt><dd style="color:var(--gold)">${esc(r.spec)}</dd>`:""}
  <dt>取得方式</dt><dd>${srcTag(r)}${bopTag(r)}${r.src?r.src.map(l=>`<div>${esc(l)}</div>`).join(""):r.d?`<div>${esc(r.d)}</div>`:""}${r.r?`<div class="small">需要聲望：${esc(r.r)}</div>`:""}<div class="small muted" style="margin-top:4px">${SRCN[r.c]}</div></dd>
  ${repTxt}
  </dl>
@@ -291,7 +308,7 @@ function detail(id){
 }
 function route(){
  const h=location.hash.slice(1);
- if(P[h]){if(route.last!==h){st={q:"",tier:"all",src:"all",ty:"all",onlyNew:false,sort:"s",dir:1,sk:""}}route.last=h;prof(h)}else{route.last="home";home()}
+ if(P[h]){if(route.last!==h){st={q:"",tier:"all",src:"all",ty:"all",onlyNew:false,sort:"s",dir:1,sk:"",spec:""}}route.last=h;prof(h)}else{route.last="home";home()}
  window.scrollTo(0,0);
 }
 document.addEventListener("mouseover",e=>{const li=e.target.closest(".rg li");if(!li||li.contains(e.relatedTarget))return;const p=li.querySelector(".pop");if(!p)return;
