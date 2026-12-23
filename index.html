@@ -89,6 +89,9 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px;padding:
 .ru .o{background:#ff8040}.ru .y{background:#ffd200}.ru .g{background:#40bf40}.ru .gy{background:#9a9a9a}
 .ru i.cur{outline:2px solid #fff;outline-offset:-2px}
 .rg li{position:relative}
+.rgcols{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:10px}
+tr.cur td{background:rgba(212,175,55,.14)}
+details.box summary{cursor:pointer}
 .rg .rn2{background:none;border:0;padding:0;font:inherit;cursor:help;text-align:left;border-bottom:1px dotted #6a5a40}
 .rg .rn2.mk{cursor:pointer;border-bottom-style:solid}
 .pop{display:none;position:fixed;left:0;top:0;z-index:20;background:#0a0907;border:1px solid var(--gold2);border-radius:6px;padding:7px 10px;font-size:12px;line-height:1.5;color:var(--ink);min-width:220px;max-width:min(380px,80vw);box-shadow:0 6px 18px #000c}
@@ -114,17 +117,17 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px;padding:
 <script>
 {
 const SRC={trainer:"訓練師",auto:"自動學會",vendor:"商人購買",drop:"怪物掉落",quest:"任務獎勵",rep:"商人恩惠／聲望",special:"特殊訓練師",crafted:"製作取得",unknown:"來源未標明"};
-const SRCN={trainer:"向專業訓練師學習，付金幣即可。",auto:"學會該專業時自動獲得。",vendor:"向商人購買配方（通常是限量或特定地區商人）。",drop:"從怪物或地城首領身上掉落的配方物品。",quest:"完成任務後獲得。",rep:"向聯盟「Azeroth Commerce Authority」或部落「Durotar Supply and Logistics」的配方商人，用「商人恩惠（Merchant's Favor）」購買，部分需要聲望。",special:"由特殊訓練師教授（例如急救相關的治療藥水系列）。",crafted:"由其他專業製作取得。",unknown:"資料來源頁面未列出取得方式，可能是新內容尚未被整理。"};
+const SRCN={trainer:"向專業訓練師學習，付金幣即可。",auto:"學會該專業時自動獲得。",vendor:"向商人購買配方（通常是限量或特定地區商人）。",drop:"從怪物或地城首領身上掉落的配方物品。",quest:"完成任務後獲得。",rep:"向部落「杜洛塔物資流通」的配方商人，用「商人恩惠」購買，部分需要聲望。",special:"由特殊訓練師教授（例如急救相關的治療藥水系列）。",crafted:"由其他專業製作取得。",unknown:"資料來源頁面未列出取得方式，可能是新內容尚未被整理。"};
 const TIER={apprentice:["學徒","1–75",5],journeyman:["熟練","76–150",10],expert:["專家","151–225",20],artisan:["工匠","226–300",35]};
 const TY={camping:"紮營物品",potion:"藥水",elixir:"藥劑",flask:"精煉藥劑",transmute:"轉化",reagent:"材料",consumable:"消耗品",enchant:"附魔",explosive:"炸藥",ammo:"彈藥／瞄準鏡",food:"食物",bandage:"繃帶",smelting:"熔煉",rank:"專業進階",bag:"背包",head:"頭部",shoulder:"肩部",back:"背部",chest:"胸部",wrist:"手腕",hands:"手部",waist:"腰部",legs:"腿部",feet:"腳部",weapon:"武器",offhand:"副手／盾牌",other:"其他","?":"其他"};
 const KIND={primary:"主要專業（製作）",gathering:"主要專業（採集）",secondary:"次要專業",special:"特殊技能（盜賊毒藥）"};
 const TOOL={blacksmith_hammer:"鍛造錘",arclight_spanner:"弧光扳手",runed_copper_rod:"符文銅棒",runed_silver_rod:"符文銀棒",runed_golden_rod:"符文金棒",runed_truesilver_rod:"符文真銀棒",runed_arcanite_rod:"符文奧金棒",gyromatic_micro_adjustor:"迴轉式微調器",philosophers_stone:"賢者之石"};
 const tyl=t=>(D.types&&D.types[t])||TY[t]||"其他";
-const VEND={alchemy:["Nina Surefire","Apothecary Durelle"],blacksmithing:["Stondry Darkhammer","Gor'mak"],cooking:["Kalsey Sanden","Aza'bek"],enchanting:["Alynsia","Beneris"],engineering:["Fritz Fizzle","Fizzlefuse"],leatherworking:["Daniel Stitchsong","Pawani"]};
-const CAMP={alchemy:"Mana Well（20，訓練師）→ Fermenter（140，Rath'mael 掉落）→ Alchemy Laboratory（300）",blacksmithing:"Sharpening Wheel（20）→ Anvil（140，掉落）→ Master Forge（300）",enchanting:"Arcane Salvager（140，掉落）→ Arcane Forge（300）",engineering:"Reagent Bot（20，任務）→ Repair Bot（140，掉落）→ Anarchist's Workbench（300）",leatherworking:"Camp Tent（20，任務）→ Tanning Rack（140，掉落）→ Sewing Machine（300，掉落）",tailoring:"Faction Banner（20，任務）→ Spinning Wheel（140，掉落）→ Loom（300，掉落）",herbalism:"Incense Candle（20，訓練師）→ Greenhouse（140，濕地挖掘場 Shadetooth 掉落）→ Seed Hybridizer（300，厄運之槌西區 Tendris Warpwood 掉落）",mining:"Lodestone（20，訓練師）→ Rock Garden（140，濕地挖掘場 Relic Guardian 掉落）→ Molten Foundry（300）",skinning:"Camp Chair（20，訓練師）→ Field Guide（140，哀嚎洞穴 Lady Anacondra 掉落）→ Trapper's Workbench（300）",cooking:"Basic → Journeyman（90，掉落）→ Expert Campfire Kit（200）→ Iron Oven（300）",firstaid:"First Aid Kit（20，訓練師）→ Toxin Study（140，掉落）→ Plague Doctor's Laboratory（300）",fishing:"Fish Bowl（20，訓練師）→ Fishing Rack（140，黑暗深淵 Gelihast 掉落）→ Fishing Hut（300，沉沒的神廟 Jammal'an 掉落）"};
-const NOTE={alchemy:"永恆服把一般治療藥水（Minor／Lesser／一般／Greater／Superior／Major Healing Potion）從鍊金移到了急救。鍊金 300 時可花 1000 商人恩惠取得專業認證（Certification）。",firstaid:"治療藥水改由急救製作。急救在 225 進入工匠階段需角色 35 級並完成相關任務；150 進入專家需購買手冊。",fishing:"專家階段：技能 150、角色 20 級，向藏寶海灣的 Old Man Heming 購買《Expert Fishing - The Bass and You》。工匠階段：技能 225、角色 35 級，完成塵泥沼澤 Nat Pagle 的任務。",cooking:"專家烹飪書在 150 取得；工匠階段需技能 225、角色 35 級並完成任務。",herbalism:"牛頭人種族天賦 Cultivation 可讓草藥點重複採集。永恆服新增 Marefoil、Demonsage（海加爾山，300），新手區另有初級訓練師與只能採一兩次的新資源點。",mining:"永恆服新增 Azerothium Bar（275）、Heavy Thorium Bar（300，礦石只在海加爾山）。",skinning:"可剝皮的怪物等級，21 級以上約需「怪物等級 ×5」的技能。",engineering:"地精與侏儒工程專精沿用經典；侏儒種族天賦為工程專精加成。"};
+const VEND={alchemy:"藥劑師杜芮蕾",blacksmithing:"苟馬克",cooking:"阿莎貝克",enchanting:"貝內里斯",engineering:"滋熔",leatherworking:"帕瓦妮"};
+const CAMP={alchemy:"法力井（20，訓練師）→ 發酵罐（140，拉斯梅爾掉落）→ 鍊金實驗室（300）",blacksmithing:"砂輪（20）→ 鐵砧（140，掉落）→ 主熔爐（300）",enchanting:"秘法回收機（140，掉落）→ 秘法熔爐（300）",engineering:"材料機器人（20，任務）→ 修理機器人（140，掉落）→ 叛亂者的工作臺（300）",leatherworking:"營地帳篷（20，任務）→ 製皮架（140，掉落）→ 縫紉機（300，掉落）",tailoring:"陣營旌旗（20，任務）→ 紡車（140，掉落）→ 織布機（300，掉落）",herbalism:"薰香蠟燭（20，訓練師）→ 溫室（140，濕地挖掘場 蔭牙掉落）→ 種子雜交機（300，厄運之槌西區 特迪斯·扭木掉落）",mining:"磁石（20，訓練師）→ 奇石園（140，濕地挖掘場 聖物守護者掉落）→ 熔岩鑄造場（300）",skinning:"營地椅子（20，訓練師）→ 野外指南（140，哀嚎洞穴 安娜科德拉掉落）→ 陷捕者的工作臺（300）",cooking:"基礎營火組 → 中級營火組（90，掉落）→ 高級營火組（200）→ 鐵爐（300）",firstaid:"急救箱（20，訓練師）→ 毒素研究區（140，掉落）→ 瘟疫醫生實驗室（300）",fishing:"魚缸（20，訓練師）→ 釣魚架（140，黑暗深淵 格里哈斯特掉落）→ 釣魚小屋（300，沉沒的神廟 預言者迦瑪蘭掉落）"};
+const NOTE={alchemy:"永恆服把一般治療藥水（初級／次級／一般／強效／超強／極效治療藥水）從鍊金移到了急救。鍊金 300 時可花 1000 商人恩惠取得專業認證。",firstaid:"治療藥水改由急救製作。專家階段：技能 125、角色 20 級，購買手冊學習；工匠階段：技能 225、角色 35 級並完成任務。",fishing:"專家階段：技能 125、角色 20 級，向藏寶海灣的老人海明威購買專家釣魚手冊。工匠階段：技能 225、角色 35 級，完成塵泥沼澤納特·帕格的任務。",cooking:"專家階段：技能 125、角色 20 級，購買專家烹飪書；工匠階段需技能 225、角色 35 級並完成任務。",herbalism:"牛頭人種族天賦「栽培」可讓草藥點重複採集。永恆服新增惡夢葉草、魔鼠草（海加爾山，300），新手區另有初級訓練師與只能採一兩次的新資源點。",mining:"永恆服新增艾澤源質錠（275）、沉重瑟銀錠（300，礦石只在海加爾山）。",skinning:"可剝皮的怪物等級，21 級以上約需「怪物等級 ×5」的技能。",engineering:""};
 const HERBS=[["Peacebloom 寧神花",1],["Silverleaf 銀葉草",1],["Earthroot 地根草",15],["Mageroyal 魔皇草",50],["Briarthorn 石南草",70],["Stranglekelp 荊棘藻",85],["Bruiseweed 跌打草",100],["Wild Steelbloom 野鋼花",115],["Grave Moss 墓地苔",120],["Kingsblood 皇血草",125],["Liferoot 活根草",150],["Fadeleaf 枯葉草",160],["Goldthorn 金棘草",170],["Khadgar's Whisker 卡德加的鬍鬚",185],["Wintersbite 冬刺草",195],["Firebloom 火焰花",205],["Purple Lotus 紫蓮花",210],["Arthas' Tears 阿爾薩斯之淚",220],["Sungrass 太陽草",230],["Blindweed 盲目草",235],["Ghost Mushroom 鬼魂菇",245],["Gromsblood 格羅姆之血",250],["Golden Sansam 黃金參",260],["Dreamfoil 夢葉草",270],["Mountain Silversage 山鼠草",280],["Plaguebloom 瘟疫花",285],["Icecap 冰蓋草",290],["Black Lotus 黑蓮花",300],["Marefoil（永恆新增）",300],["Demonsage（永恆新增）",300]];
-const ORES=[["Copper 銅礦",1],["Tin 錫礦",65],["Silver 銀礦",75],["Iron 鐵礦",125],["Gold 金礦",155],["Mithril 秘銀礦",175],["Truesilver 真銀礦",230],["Dark Iron 黑鐵礦（燃燒平原、灼熱峽谷）",230],["Small Thorium 瑟銀礦",245],["Rich Thorium 富瑟銀礦",275],["Heavy Thorium（永恆新增，海加爾山）",300]];
+const ORES=[["Copper 銅礦",1],["Tin 錫礦",65],["Silver 銀礦",75],["Iron 鐵礦",125],["Gold 金礦",155],["Mithril 秘銀礦",175],["Truesilver 真銀礦",230],["Dark Iron 黑鐵礦（燃燒平原、灼熱峽谷）",230],["Small Thorium 瑟銀礦",245],["Rich Thorium 富瑟銀礦",275],["沉重瑟銀礦（永恆新增，海加爾山）",300]];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let showA=false,D,P={},st={q:"",tier:"all",src:"all",ty:"all",onlyNew:false,sort:"s",dir:1,sk:"",spec:""};
@@ -162,7 +165,7 @@ function home(){
  <p class="small muted">經典版規則：學徒 5 級、熟練 10 級、專家 20 級、工匠 35 級。永恆服的釣魚、急救、烹飪頁面也寫明專家 20 級、工匠 35 級，所以沿用這組數字；新手區新增的初級訓練師可能讓學徒更早學。配方本身大多沒有角色等級限制，列表中的「角色等級」是指學到該技能階段的最低等級。</p>
  <h2>永恆服的專業改動重點</h2>
  <div class="cols">
- <div class="box"><b>商人恩惠（Merchant's Favor）配方</b><p class="small">高階新配方向聯盟 Azeroth Commerce Authority（赤脊山 三角路口 44 9.7 71.8 附近）或部落 Durotar Supply and Logistics（貧瘠之地 十字路口附近 49.4 28.9）的配方商人購買。在野外或地城取得 Waylaid Crate，裝滿指定材料後交給 Marcy Baker（聯盟）或 Dokimi（部落）換聲望與恩惠，Craftsman's Writ 也能加聲望。價格 30 到 360，分為不需聲望、友善、崇敬三檔。</p></div>
+ <div class="box"><b>商人恩惠（Merchant's Favor）配方</b><p class="small">高階新配方向部落「杜洛塔物資流通」的配方商人購買（貧瘠之地 十字路口 49.7, 29.5）。在野外或地城取得「遭攔截的物資／木箱」，裝滿指定材料後交給部落的收貨 NPC Dokimi 換聲望與恩惠，工匠令狀也能加聲望。價格 30 到 360，分為不需聲望、友善、崇敬三檔。</p></div>
  <div class="box"><b>紮營系統（Camping）</b><p class="small">每個專業都有三階紮營物品（技能 20／140／300），放在烹飪營火旁，在營地休息或製作滿 1 分鐘可得增益（不能與職業增益同時生效）。第 1 階多由訓練師或專業任務給予，第 2、3 階多從地城首領掉落。</p></div>
  <div class="box"><b>其他改動</b><p class="small">治療藥水從鍊金移到急救；護甲類專業新增大量拾取綁定圖樣；新手區有初級訓練師與只能採一兩次的資源點；各專業新增專屬材料包（亞麻 6 格到無底 20 格）。帳號傳承系統（Legacy）有專業天賦，例如 Working Overtime 與每日自動加 1 點的 Dedicated Study。</p></div>
  </div>`;
@@ -173,6 +176,31 @@ function filtered(key){
  const k=st.sort,d=st.dir;
  rs.sort((a,b)=>(k==="n"?(a.z||a.n).localeCompare(b.z||b.n,"zh-Hant"):k==="c"?SRC[a.c].localeCompare(SRC[b.c]):k==="mf"?(a.mf||0)-(b.mf||0):k==="g"?((col(a)||[0,0,0,0])[3]-(col(b)||[0,0,0,0])[3]):a.s-b.s)*d||a.s-b.s||a.n.localeCompare(b.n));
  return rs;
+}
+function rgList(pairs,cls){return `<ul class="rg${cls?" "+cls:""}">${pairs.map(([id,n])=>{const it=D.items[id]||{},cr=it.cr||[];
+  const pop=it.s?`<div class="pop">${it.s.map(l=>{const m=l.match(/^(.+?製作：)(.+)$/);if(m){const rid=cr.find(c=>{const rr=D.recipes.find(z=>z.id===c);return rr&&(rr.z||rr.n)===m[2]});if(rid)return `<div>${esc(m[1])}<button class="mk2" data-id="${rid}">${esc(m[2])}</button></div>`}return `<div>${esc(l)}</div>`}).join("")}</div>`:"";
+  return `<li><b>${n}×</b><button class="rn2 q${it.q??1}${cr.length?" mk":""}" ${cr.length?`data-id="${cr[0]}"`:""} title="${cr.length?"點擊查看製作配方":""}">${iname(id)}</button>${pop}</li>`}).join("")}</ul>`}
+function routeBox(key){
+ const g=D.guides&&D.guides.level[key];if(!g)return "";
+ const R=id=>D.recipes.find(r=>r.id===id);const my=+st.sk||0;
+ const row=s=>{const r=s.id&&R(s.id);const cur=my&&my>=s.f&&my<s.t;
+  const what=s.k==="disenchant"?"分解綠色以上裝備":r?`<button class="rn" data-id="${r.id}">${nm(r)}</button>${newTag(r)}`:"";
+  const notes=[];if(s.li)notes.push(`需先學配方：${esc(s.li)}`);if(s.note)notes.push(esc(s.note));
+  return `<tr data-f="${s.f}" data-t="${s.t}"${cur?' class="cur"':""}><td class="sk" style="white-space:nowrap">${s.f}–${s.t}</td><td>${what}</td><td class="sk">${s.n?"×"+s.n:""}</td><td class="small muted">${notes.join("<br>")}</td></tr>`};
+ return `<h2>衝技能路線（1–300）</h2><p class="small muted">每段建議做的配方和次數，次數是預估值（黃色開始會有失敗不加點的情況）。在下方「我的技能」輸入等級，會標出你現在這一段。</p>
+ <div class="scroll"><table class="stack route"><thead><tr><th>技能</th><th>製作</th><th>次數</th><th>備註</th></tr></thead><tbody>${g.steps.map(row).join("")}</tbody></table></div>
+ <details class="box" style="margin-top:10px"><summary><b>整條路線需要的材料總數</b> <span class="small muted">（直接材料，共 ${g.tot.length} 種；滑鼠移上去看來源）</span></summary>${rgList(g.tot,"rgcols")}</details>`;
+}
+function gatherBox(key){
+ const G=D.guides;if(!G)return "";
+ const zl=z=>z.map(([n,c])=>`${esc(n)}<span class="muted">（${c}）</span>`).join("、");
+ const it=a=>a.map(([id,n])=>`<span class="q${(D.items[id]||{}).q??1}">${esc(n)}</span>`).join("、");
+ if(key==="fishing"){const f=G.fish;if(!f)return "";
+  return `<h2>釣魚路線</h2><div class="scroll"><table class="stack"><thead><tr><th>技能</th><th>主要漁獲</th><th>建議地區（最低技能／不會脫鉤技能）</th></tr></thead><tbody>${f.steps.map(s=>`<tr><td class="sk" style="white-space:nowrap">${s.a}–${s.b}</td><td>${it(s.it)}</td><td class="small">${s.zn.map(([n,a,b])=>`${esc(n)}<span class="muted">（${a}／${b}）</span>`).join("、")}</td></tr>`).join("")}</tbody></table></div>
+  <h2>漁獲表</h2><p class="small muted">機率是插件玩家回報的上鉤比例；「不脫鉤」是技能達到後不會再跑掉魚。</p><div class="scroll"><table class="stack"><thead><tr><th>魚</th><th>地區（機率 · 最低技能／不脫鉤）</th></tr></thead><tbody>${f.fish.filter(x=>x.zn.length).map(x=>`<tr><td style="white-space:nowrap">${it([[x.id,x.n]])}</td><td class="small">${x.zn.map(([n,p,a,b])=>`${esc(n)}<span class="muted">（${p!=null?p+"%":"—"}${a!=null?` · ${a}／${b}`:""}）</span>`).join("、")}</td></tr>`).join("")}</tbody></table></div>`}
+ const b=G.gather[key];if(!b)return "";
+ const T={herbalism:["草藥","採集地區（資源點數量）"],mining:["礦脈","採集地區（礦點數量）"],skinning:["皮革","剝皮地區（可剝怪物數量）"]}[key];
+ return `<h2>${key==="skinning"?"剝皮":"採集"}地點</h2><p class="small muted">依技能分段，括號內是插件統計的資源點（或怪物）數量，越多越好找。</p><div class="scroll"><table class="stack"><thead><tr><th>技能</th><th>${T[0]}</th>${key==="skinning"?"<th>怪物等級</th>":""}<th>${T[1]}</th></tr></thead><tbody>${b.map(x=>`<tr><td class="sk" style="white-space:nowrap">${x.a}–${x.b}</td><td>${it(x.it)}</td>${x.ml?`<td class="sk">${x.ml[0]}–${x.ml[1]}</td>`:""}<td class="small">${zl(x.zn)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function specBox(key){
  const ss=D.specs&&D.specs[key];if(!ss)return "";
@@ -208,11 +236,12 @@ function prof(key){
  <p class="lead">${KIND[p.kind]} · 共 ${all.length} 筆 · 永恆服新增或修改 ${all.filter(r=>r.new).length} 筆。${NOTE[key]||""}</p>
  <div class="cols">
   ${CAMP[key]?`<div class="box"><b>紮營物品</b><p class="small">${CAMP[key]}</p></div>`:""}
-  ${v?`<div class="box"><b>商人恩惠配方商人</b><p class="small">聯盟：${v[0]}（赤脊山 三角路口營地）<br>部落：${v[1]}（貧瘠之地 十字路口附近營地）<br>列表中金色「商人恩惠」標籤後的數字是價格。</p></div>`:""}
+  ${v?`<div class="box"><b>商人恩惠配方商人</b><p class="small">部落：${v}（貧瘠之地 十字路口 49.7, 29.5）<br>列表中金色「商人恩惠」標籤後的數字是價格。</p></div>`:""}
  </div>
  ${rankBox(key)}
  ${specBox(key)}
- ${extra}
+ ${gatherBox(key)||extra}
+ ${routeBox(key)}
  <h2>配方列表</h2>
  <div class="filters"><input id="fq" type="search" placeholder="在 ${p.zh} 中搜尋" value="${esc(st.q)}" aria-label="篩選名稱">
  ${D.specs&&D.specs[key]?`<select id="fspec" aria-label="專精"><option value="">全部專精</option><option value="none" ${st.spec==="none"?"selected":""}>不需專精</option>${D.specs[key].map(p=>`<option value="${esc(p.n)}" ${st.spec===p.n?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`:""}
@@ -234,7 +263,7 @@ function prof(key){
  if($("#fspec"))$("#fspec").onchange=e=>{st.spec=e.target.value;draw()};
  $("#view").querySelectorAll("[data-spec]").forEach(b=>b.onclick=e=>{e.stopPropagation();st.spec=b.dataset.spec;$("#fspec").value=st.spec;draw();$("#tbl").scrollIntoView({behavior:"smooth"})});
  $("#fally").onchange=e=>{showA=e.target.checked;draw()};
- $("#fsk").oninput=e=>{st.sk=e.target.value.trim();draw()};
+ $("#fsk").oninput=e=>{st.sk=e.target.value.trim();const k=+st.sk;document.querySelectorAll("table.route tr[data-f]").forEach(t=>t.classList.toggle("cur",k>=+t.dataset.f&&k<+t.dataset.t));draw()};
  for(const [id,f] of [["#ftier","tier"],["#fsrc","src"]]) $(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;st[f]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));draw()};
  $("#tbl thead").onclick=e=>{const k=e.target.dataset.k;if(!k)return;st.dir=st.sort===k?-st.dir:1;st.sort=k;draw()};
 }
@@ -279,9 +308,7 @@ function product(r){
   h+=`<div class="sec">成品</div><div class="tt"><div class="tn q${x.q??1}">${esc(x.z||x.en)}${x.a&&x.a[1]>1?` ×${x.a[0]===x.a[1]?x.a[0]:x.a[0]+"–"+x.a[1]}`:""}</div>${x.il?`<div class="mi">物品等級 ${x.il}</div>`:""}${x.b===1?"<div>拾取後綁定</div>":x.b===2?"<div>裝備後綁定</div>":""}${x.rl?`<div>需要等級 ${x.rl}</div>`:""}<div class="small muted">這是永恆服新物品，詳細屬性還沒有公開資料可對，請點下方 Wowhead 查看。</div></div>`;
  }
  if(x.desc)h+=`<div class="sec">${x.i?"效果":"附魔效果"}</div><div class="tt"><div class="gr">${esc(x.desc)}</div></div>`;
- if(x.rg&&x.rg.length)h+=`<div class="sec">所需材料</div><ul class="rg">${x.rg.map(([id,n])=>{const it=D.items[id]||{},cr=it.cr||[];
-  const pop=it.s?`<div class="pop">${it.s.map(l=>{const m=l.match(/^(.+?製作：)(.+)$/);if(m){const rid=cr.find(c=>{const rr=D.recipes.find(z=>z.id===c);return rr&&(rr.z||rr.n)===m[2]});if(rid)return `<div>${esc(m[1])}<button class="mk2" data-id="${rid}">${esc(m[2])}</button></div>`}return `<div>${esc(l)}</div>`}).join("")}</div>`:"";
-  return `<li><b>${n}×</b><button class="rn2 q${it.q??1}${cr.length?" mk":""}" ${cr.length?`data-id="${cr[0]}"`:""} title="${cr.length?"點擊查看製作配方":""}">${iname(id)}</button>${pop}</li>`}).join("")}</ul>`;
+ if(x.rg&&x.rg.length)h+=`<div class="sec">所需材料</div>${rgList(x.rg)}`;
  else h+=`<div class="small muted">材料資料尚未收錄。</div>`;
  const ex=[];if(x.st)ex.push("製作地點："+esc(x.st));if(x.tools)ex.push("需要工具："+x.tools.map(t=>TOOL[t]||t).join("、"));if(x.cd)ex.push("冷卻時間："+(x.cd>=86400?x.cd/86400+" 天":x.cd>=3600?x.cd/3600+" 小時":x.cd/60+" 分鐘"));
  if(x.col&&x.col[0]!=null)ex.push(`技能點數：<span style="color:#ff8040">${x.col[0]}</span> / <span style="color:#ffff00">${x.col[1]}</span> / <span style="color:#40bf40">${x.col[2]}</span> / <span style="color:#808080">${x.col[3]}</span>（橘、黃、綠、灰）`);
@@ -293,7 +320,7 @@ function detail(id){
  const r=D.recipes.find(x=>x.id===+id),p=P[r.p],t=TIER[r.t];
  $("#dp").textContent=`${p.zh} ${p.en}`;
  $("#dt").innerHTML=esc((r.x&&r.x.z)||r.z||r.n)+bg(r)+newTag(r);
- const repTxt=r.c==="rep"?`<dt>商人恩惠</dt><dd>${r.mf?r.mf+" 商人貢獻點":"價格未列"}；聲望 ${r.r?({Friendly:"友善",Honored:"崇敬"}[r.r]||r.r):"不需"}${VEND[r.p]?`<div class="small muted">聯盟 ${VEND[r.p][0]}／部落 ${VEND[r.p][1]}</div>`:""}</dd>`:"";
+ const repTxt=r.c==="rep"?`<dt>商人恩惠</dt><dd>${r.mf?r.mf+" 商人貢獻點":"價格未列"}；聲望 ${r.r?({Friendly:"友善",Honored:"崇敬"}[r.r]||r.r):"不需"}${VEND[r.p]?`<div class="small muted">部落：${VEND[r.p]}（貧瘠之地 49.7, 29.5）</div>`:""}</dd>`:"";
  $("#dbody").innerHTML=`<dl>
  <dt>所需技能</dt><dd><span class="sk t-${r.t}">${r.s}</span>${r.s>300?' <span class="small muted">（超過 300，永恆服新增的高階配方）</span>':""}</dd>
  <dt>專業階段</dt><dd>${t[0]}（${t[1]}）</dd>
